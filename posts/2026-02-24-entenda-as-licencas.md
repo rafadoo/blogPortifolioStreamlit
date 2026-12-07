@@ -1,3 +1,12 @@
+---
+title: "Free Software vs. Open Source: Existe diferença?"
+date: 2026-02-24
+category: "Open Source"
+tags: ["Licenças", "GPL", "MIT", "Estratégia"]
+summary: "Entenda as diferenças práticas entre Software Livre (FSF) e Código Aberto (OSI) e como escolher licenças para proteger a estratégia do seu negócio."
+published: true
+---
+
 # Free Software vs. Open Source: Existe diferença?
 
 Embora usados como sinônimos, os conceitos de **Free Software (Software Livre)** e **Open Source (Código Aberto)** possuem nuances importantes para negócios.

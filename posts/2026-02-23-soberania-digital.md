@@ -1,3 +1,12 @@
+---
+title: "Soberania Digital: Por que sua empresa deve olhar para o Código Aberto?"
+date: 2026-02-23
+category: "Infraestrutura"
+tags: ["Open Source", "Odoo", "Nextcloud", "Self-Hosting"]
+summary: "Por que adotar Odoo, Nextcloud e stacks abertas reduz dependência de fornecedores, elimina taxas por usuário e devolve o controle dos dados à empresa."
+published: true
+---
+
 # Soberania Digital: Por que sua empresa deve olhar para o Código Aberto?
 
 Muitas empresas hoje são "reféns" de licenças de software caras e termos de serviço que mudam sem aviso prévio. O **Código Aberto (Open Source)** não é apenas sobre "software gratuito", é sobre **liberdade e controle**.

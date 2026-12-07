@@ -1,0 +1,105 @@
+projects:
+  - slug: "rag-chatbot-corporativo"
+    title: "RAG Chatbot: Inteligência Privada sobre Documentos"
+    category: "IA & RAG"
+    summary: "Arquitetura de Retrieval-Augmented Generation local com Llama 3, LangChain, FastAPI e ChromaDB integrada a sistemas legados."
+    problem: "Equipes técnicas e jurídicas perdiam horas buscando informações em manuais extensos e bases internas sem poder enviar documentos confidenciais para APIs externas."
+    solution: "Pipeline RAG 100% self-hosted em containers Docker com modelos abertos (Llama 3), API REST em FastAPI, indexação vetorial no ChromaDB e conectores para bases legadas Firebird e MSSQL."
+    stack:
+      - "Llama 3"
+      - "LangChain"
+      - "FastAPI"
+      - "ChromaDB"
+      - "Docker"
+      - "Firebird/MSSQL"
+    impact:
+      - "Soberania total: dados nunca saem da infraestrutura do cliente"
+      - "Zero custo recorrente por tokens de API em nuvem"
+      - "Respostas contextualizadas em segundos via API interna"
+    repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: true
+    published: true
+
+  - slug: "orquestracao-workflows-n8n"
+    title: "Orquestração de Workflows & Integrações com n8n"
+    category: "Automação"
+    summary: "Automação ponta a ponta conectando CRM, e-mail, bancos de dados e WhatsApp em tempo real."
+    problem: "Processos manuais repetitivos entre planilhas, CRM e ERP geravam retrabalho, atrasos de atendimento e inconsistências de cadastro."
+    solution: "Implantação de instância n8n dedicada em Linux/Docker com webhooks autenticados, filas de reprocessamento e integração bidirecional com APIs REST e bancos relacionais."
+    stack:
+      - "n8n"
+      - "Python"
+      - "PostgreSQL"
+      - "Docker"
+      - "REST APIs"
+    impact:
+      - "Eliminação de digitação manual entre sistemas desconectados"
+      - "Notificações e sincronizações em tempo real"
+      - "Fluxos versionados e fáceis de auditar"
+    repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: true
+    published: true
+
+  - slug: "gestao-integrada-odoo-erp"
+    title: "Implementação & Migração para Odoo ERP"
+    category: "ERP & Gestão"
+    summary: "Centralização de vendas, estoque e financeiro com migração segura de bases legadas para o ecossistema Odoo."
+    problem: "Sistemas legados fragmentados (Firebird/MSSQL) dificultavam a consolidação financeira e encareciam licenças por usuário."
+    solution: "Deploy customizado do Odoo ERP em Docker com scripts ETL em Python para saneamento e migração histórica de clientes, produtos, estoque e títulos financeiros."
+    stack:
+      - "Odoo"
+      - "Python"
+      - "PostgreSQL"
+      - "Firebird"
+      - "Docker Compose"
+    impact:
+      - "Visão unificada de vendas, estoque e financeiro"
+      - "Redução de custos com licenciamento por assento"
+      - "Histórico legado preservado com integridade referencial"
+    repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: false
+    published: true
+
+  - slug: "nuvem-privada-nextcloud"
+    title: "Nextcloud: Nuvem Privada & Colaboração Self-Hosted"
+    category: "Infraestrutura"
+    summary: "Alternativa corporativa ao Google Drive/Dropbox com armazenamento sob controle da empresa em servidor Linux."
+    problem: "Dependência de storages proprietários em dólar e falta de controle granular sobre políticas de retenção, backup e acesso aos arquivos."
+    solution: "Provisionamento de Nextcloud endurecido em Ubuntu/Debian com Docker, proxy reverso TLS, backup automatizado e autenticação centralizada."
+    stack:
+      - "Nextcloud"
+      - "Linux"
+      - "Docker"
+      - "PostgreSQL"
+      - "Nginx"
+    impact:
+      - "Armazenamento e colaboração de documentos em servidor próprio"
+      - "Previsibilidade de custos independente do número de usuários"
+      - "Rotinas automatizadas de backup e recuperação"
+    repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: false
+    published: true
+
+  - slug: "arquitetura-bancos-de-dados"
+    title: "Engenharia & Integração de Bancos de Dados"
+    category: "Dados"
+    summary: "Modelagem, tuning e integração entre bancos relacionais, legados, NoSQL e vetoriais para suporte à decisão."
+    problem: "Consultas lentas e dados presos em múltiplos bancos heterogêneos impediam análises gerenciais e projetos de IA."
+    solution: "Otimização de índices e queries em PostgreSQL/MSSQL/Firebird, pipelines de replicação para MongoDB e ingestão vetorial em ChromaDB."
+    stack:
+      - "PostgreSQL"
+      - "MSSQL"
+      - "Firebird"
+      - "MongoDB"
+      - "ChromaDB"
+    impact:
+      - "Base confiável para BI, automações e pipelines RAG"
+      - "Convivência segura entre sistemas legados e arquiteturas modernas"
+    repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: false
+    published: true
