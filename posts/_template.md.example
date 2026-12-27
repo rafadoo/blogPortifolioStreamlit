@@ -1,0 +1,27 @@
+---
+# Contrato de frontmatter dos artigos
+# Copie este arquivo para posts/YYYY-MM-DD-slug-do-artigo.md
+title: "Título do Artigo"
+date: AAAA-MM-DD              # data de publicação (ISO)
+category: "Geral"
+tags: ["Tag 1", "Tag 2"]
+summary: "Resumo exibido na listagem do blog."
+published: false              # mude para true com scripts/publish.py
+featured: false               # opcional: fixa o artigo no topo do índice
+cover: ""                     # opcional: URL absoluta http(s) ou caminho local relativo a posts/ (ex.: "images/capa.png")
+updated: AAAA-MM-DD           # opcional: data da última revisão (ISO)
+---
+
+# Título do Artigo
+
+## Contexto
+
+Descreva o problema ou a motivação deste artigo.
+
+## Solução
+
+Apresente a abordagem técnica, comandos e decisões tomadas.
+
+## Resultados
+
+Resuma os impactos, métricas e aprendizados.

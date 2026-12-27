@@ -34,6 +34,9 @@ class BlogPost:
     reading_time_minutes: int = 1
     content: str = ""
     source_file: str = ""
+    featured: bool = False
+    cover: str = ""
+    updated: date | None = None
 
     @property
     def date_label(self) -> str:
@@ -68,7 +71,7 @@ def _strip_frontmatter(raw_text: str) -> tuple[dict[str, object], str]:
         parsed = yaml.safe_load(yaml_block) or {}
         if not isinstance(parsed, dict):
             parsed = {}
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError) as exc:
         logger.warning("Frontmatter YAML inválido ignorado: %s", exc)
         parsed = {}
     return parsed, body
@@ -122,6 +125,46 @@ def _estimate_reading_time(text: str) -> int:
     return max(1, math.ceil(words / 200))
 
 
+def _parse_bool(value: object) -> bool:
+    """Interpreta booleanos do frontmatter com fallback seguro."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        candidate = value.strip().lower()
+        if candidate in {"true", "1", "yes", "sim"}:
+            return True
+        if candidate in {"false", "0", "no", "não", "nao", ""}:
+            return False
+        return False
+    return False
+
+
+def _parse_cover(value: object, base_dir: Path) -> str:
+    """Aceita URL absoluta http(s) ou caminho local existente dentro de `base_dir`.
+
+    Retorna a URL como declarada, o caminho absoluto do arquivo local resolvido
+    ou "" (fallback neutro) para valores ausentes, inexistentes ou que escapem
+    do diretório de posts.
+    """
+    if not isinstance(value, str):
+        return ""
+    candidate = value.strip()
+    if not candidate:
+        return ""
+    if candidate.lower().startswith(("http://", "https://")):
+        return candidate
+    base = base_dir.resolve()
+    resolved = (base / candidate).resolve()
+    if resolved.is_file() and resolved.is_relative_to(base):
+        return str(resolved)
+    logger.warning(
+        "Capa local inválida ignorada: %r (inexistente ou fora de %s)",
+        candidate,
+        base_dir,
+    )
+    return ""
+
+
 def _derive_slug_and_date(filename: str, metadata: dict[str, object]) -> tuple[str, date | None]:
     stem = Path(filename).stem
     prefix_match = _DATE_PREFIX_RE.match(stem)
@@ -173,6 +216,9 @@ def parse_post_file(file_path: Path) -> BlogPost:
         reading_time_minutes=_estimate_reading_time(clean_body),
         content=clean_body,
         source_file=file_path.name,
+        featured=_parse_bool(metadata.get("featured", False)),
+        cover=_parse_cover(metadata.get("cover", ""), file_path.parent),
+        updated=_parse_date(metadata.get("updated")),
     )
 
 

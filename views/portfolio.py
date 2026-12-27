@@ -23,7 +23,7 @@ def _render_project_detail(project: PortfolioProject, profile: SiteProfile) -> N
         st.rerun()
 
     st.title(project.title)
-    st.caption(f"📂 Pilar: {project.category}")
+    st.caption(f"Pilar: {project.category}")
     st.write(project.summary)
 
     if project.stack:
@@ -32,14 +32,14 @@ def _render_project_detail(project: PortfolioProject, profile: SiteProfile) -> N
     st.divider()
     col_prob, col_sol = st.columns(2, gap="large")
     with col_prob:
-        st.subheader("🎯 Desafio")
+        st.subheader("Desafio")
         st.write(project.problem)
     with col_sol:
-        st.subheader("🛠️ Arquitetura & Solução")
+        st.subheader("Arquitetura & Solução")
         st.write(project.solution)
 
     if project.impact:
-        st.subheader("📈 Resultados & Entregas")
+        st.subheader("Resultados & Entregas")
         for item in project.impact:
             st.markdown(f"- {item}")
 
@@ -52,20 +52,20 @@ def _render_project_detail(project: PortfolioProject, profile: SiteProfile) -> N
     with col_a:
         if project.repo_url:
             st.link_button(
-                "💻 Ver Código no GitHub",
+                "Ver código no GitHub",
                 project.repo_url,
                 use_container_width=True,
             )
     with col_b:
         if project.demo_url:
             st.link_button(
-                "🌐 Acessar Demo",
+                "Acessar demo",
                 project.demo_url,
                 use_container_width=True,
             )
     with col_c:
         st.link_button(
-            "📅 Agendar Diagnóstico",
+            "Agendar diagnóstico",
             profile.calendly_url,
             use_container_width=True,
         )
@@ -136,9 +136,9 @@ def render(profile: SiteProfile | None = None) -> None:
 
     for project in filtered:
         with st.container(border=True):
-            badge = "⭐ Destaque · " if project.featured else ""
+            badge = "Destaque · " if project.featured else ""
             st.subheader(project.title)
-            st.caption(f"{badge}📂 {project.category}")
+            st.caption(f"{badge}{project.category}")
             st.write(project.summary)
             if project.stack:
                 st.markdown(" ".join(f"`{tech}`" for tech in project.stack))
@@ -156,15 +156,16 @@ def render(profile: SiteProfile | None = None) -> None:
             with col_btn2:
                 if project.repo_url:
                     st.link_button(
-                        "💻 GitHub",
+                        "GitHub",
                         project.repo_url,
                         use_container_width=True,
                     )
 
     st.divider()
-    st.success(
-        "🎯 **Precisa de uma solução personalizada?** Estou pronto para projetar a arquitetura ideal para sua necessidade."
-    )
+    with st.container(border=True):
+        st.markdown(
+            "**Precisa de uma solução personalizada?** Estou pronto para projetar a arquitetura ideal para sua necessidade."
+        )
     if st.button("Falar sobre um projeto →", key="portfolio_bottom_cta"):
         st.query_params["page"] = "contato"
         st.rerun()

@@ -21,25 +21,10 @@ def render(profile: SiteProfile | None = None) -> None:
     """Renderiza formulário de contato nativo e canais oficiais de atendimento."""
     prof = profile or load_profile(secrets=_get_secrets())
 
-    st.title("✉️ Vamos construir algo juntos?")
+    st.title("Vamos construir algo juntos?")
     st.write(
         "Seja para uma consultoria técnica, deploy de infraestrutura ou automação com IA, "
         "estou à disposição para ajudar seu negócio a escalar."
-    )
-
-    st.markdown(
-        """
-        <style>
-            .st-key-contact_hp_website {
-                position: absolute !important;
-                left: -9999px !important;
-                width: 1px !important;
-                height: 1px !important;
-                overflow: hidden !important;
-            }
-        </style>
-        """,
-        unsafe_allow_html=True,
     )
 
     col_form, col_info = st.columns([1.5, 1], gap="large")
@@ -110,30 +95,31 @@ def render(profile: SiteProfile | None = None) -> None:
         st.write("Prefere uma conversa direta?")
 
         st.link_button(
-            "🤝 Agendar Reunião (Calendly)",
+            "Agendar reunião (Calendly)",
             prof.calendly_url,
             use_container_width=True,
         )
         if prof.linkedin_url:
             st.link_button(
-                "🔗 Conectar no LinkedIn",
+                "Conectar no LinkedIn",
                 prof.linkedin_url,
                 use_container_width=True,
             )
         st.link_button(
-            "💻 Portfólio no GitHub",
+            "Portfólio no GitHub",
             prof.github_url,
             use_container_width=True,
         )
 
         st.divider()
 
-        st.markdown("### 🕒 Horário de Atendimento")
+        st.markdown("### Horário de atendimento")
         for hour_item in prof.office_hours:
             st.caption(hour_item)
 
     st.divider()
-    st.info(
-        "💡 **Dica de Negócio:** Se você busca uma automação específica ou integração com ERP, "
-        "mencione as ferramentas que já utiliza para agilizarmos o diagnóstico."
-    )
+    with st.container(border=True):
+        st.markdown(
+            "**Dica de negócio:** Se você busca uma automação específica ou integração com ERP, "
+            "mencione as ferramentas que já utiliza para agilizarmos o diagnóstico."
+        )

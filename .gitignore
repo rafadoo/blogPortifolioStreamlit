@@ -13,12 +13,18 @@ __pycache__/
 build/
 dist/
 
-# Testes e cobertura
+# Vitrine estática gerada
+site/
+
+# Testes, cobertura e ferramentas de análise
 .pytest_cache/
 .coverage
 htmlcov/
 .tox/
 .nox/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
 
 # Streamlit e variáveis de ambiente (mantém config.toml e secrets.toml.example)
 .streamlit/secrets.toml

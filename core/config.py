@@ -11,6 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 POSTS_DIR = PROJECT_ROOT / "posts"
 DEFAULT_PROFILE_PATH = DATA_DIR / "profile.yaml"
+DEFAULT_STATIC_SITE_URL = "https://rafadoo.github.io/blogPortifolioStreamlit/"
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class SiteProfile:
     github_url: str
     linkedin_url: str
     calendly_url: str
+    static_site_url: str = ""
     office_hours: tuple[str, ...] = field(default_factory=tuple)
     consulting_highlights: tuple[str, ...] = field(default_factory=tuple)
     footer_left: str = ""
@@ -37,14 +39,15 @@ class SiteProfile:
 
 _DEFAULT_DATA: dict[str, Any] = {
     "name": "Rafael do Ó",
-    "role": "Especialista em Open Source & IA",
+    "role": "Especialista em Open Source",
     "headline": "Especialista em Infraestrutura de TI",
     "subheadline": "Transformando tecnologia livre em eficiência operacional para o seu negócio.",
     "location": "São Paulo, Brasil",
     "page_title": "Rafael do Ó | Infraestrutura, Open Source & IA",
-    "page_icon": "🚀",
+    "page_icon": "",
     "avatar_url": "https://avatars.githubusercontent.com/u/83986662?s=400&u=809fac95aa11dce87070ac2d071c955d63d5fb86&v=4",
-    "site_url": "https://rafaeldo-infra.streamlit.app",
+    "site_url": "https://rafaeldoo.streamlit.app",
+    "static_site_url": DEFAULT_STATIC_SITE_URL,
     "github_url": "https://github.com/rafadoo",
     "linkedin_url": "",
     "calendly_url": "https://calendly.com/rafaeldooubuntu",
@@ -93,8 +96,10 @@ def load_profile(
             merged["site_url"] = str(safe_secrets["SITE_URL"]).strip().rstrip("/")
         if safe_secrets.get("LINKEDIN_URL"):
             merged["linkedin_url"] = str(safe_secrets["LINKEDIN_URL"]).strip()
+        if safe_secrets.get("STATIC_SITE_URL"):
+            merged["static_site_url"] = str(safe_secrets["STATIC_SITE_URL"]).strip()
 
-    page_icon = str(merged.get("page_icon") or "").strip() or "🚀"
+    page_icon = str(merged.get("page_icon") or "").strip() or ""
 
     return SiteProfile(
         name=str(merged["name"]),
@@ -109,6 +114,7 @@ def load_profile(
         github_url=str(merged["github_url"]),
         linkedin_url=str(merged.get("linkedin_url") or "").strip(),
         calendly_url=str(merged["calendly_url"]),
+        static_site_url=str(merged.get("static_site_url") or "").strip().rstrip("/"),
         office_hours=tuple(str(item) for item in merged.get("office_hours", [])),
         consulting_highlights=tuple(
             str(item) for item in merged.get("consulting_highlights", [])

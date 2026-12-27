@@ -6,14 +6,16 @@ from typing import Callable
 import streamlit as st
 from streamlit_option_menu import option_menu
 
+from core.blog_loader import get_post_by_slug, load_posts
 from core.config import SiteProfile, load_profile, read_secrets_safely
 from views import blog, contato, home, portfolio
+from views.theme import GLOBAL_CSS
 
 NAV_ITEMS: tuple[tuple[str, str, str, Callable[[SiteProfile | None], None]], ...] = (
-    ("inicio", "Início", "house", home.render),
-    ("blog", "Blog", "journal-text", blog.render),
-    ("portfolio", "Portfólio", "code-square", portfolio.render),
-    ("contato", "Contato", "envelope", contato.render),
+    ("inicio", "Início", "", home.render),
+    ("blog", "Blog", "", blog.render),
+    ("portfolio", "Portfólio", "", portfolio.render),
+    ("contato", "Contato", "", contato.render),
 )
 
 _KEY_TO_INDEX = {key: idx for idx, (key, _, _, _) in enumerate(NAV_ITEMS)}
@@ -44,67 +46,39 @@ def _sync_query_params_from_menu(menu_key: str) -> None:
 
 profile = load_profile(secrets=read_secrets_safely(st.secrets))
 
-# 1. Configuração da página
+# 1. Configuração da página (título do artigo quando há deep link válido)
+page_title = profile.page_title
+if resolve_page_key(st.query_params.get("page")) == "blog":
+    article_slug = str(st.query_params.get("post") or "").strip()
+    if article_slug:
+        article = get_post_by_slug(load_posts(), article_slug)
+        if article is not None:
+            page_title = f"{article.title} | {profile.name}"
+
 st.set_page_config(
-    page_title=profile.page_title,
+    page_title=page_title,
     page_icon=profile.page_icon,
     layout="wide",
 )
 
-# --- CSS COMPATÍVEL COM .streamlit/config.toml ---
-st.markdown(
-    """
-    <style>
-        .block-container {
-            padding-top: 4rem !important;
-            padding-bottom: 1rem;
-            padding-left: 5rem;
-            padding-right: 5rem;
-        }
-
-        header[data-testid="stHeader"] {
-            background: rgba(0, 0, 0, 0);
-            height: 3rem;
-        }
-
-        button[kind="header"] {
-            background-color: transparent;
-            color: #00d4ff !important;
-        }
-
-        #MainMenu {visibility: hidden;}
-        footer {visibility: hidden;}
-
-        .nav-link {
-            padding: 8px 20px !important;
-        }
-
-        @media (max-width: 768px) {
-            .block-container {
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+# --- CSS COMPARTILHADO (views/theme.py) ---
+st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
 # --- SIDEBAR ---
 with st.sidebar:
     st.image(profile.avatar_url, width=100)
     st.markdown(f"### {profile.name}")
     st.caption(profile.role)
-    st.markdown("---")
+    st.divider()
 
-    st.success("**Parcerias e Negócios**")
-    st.link_button("📅 Agendar Consultoria", profile.calendly_url, use_container_width=True)
-    st.link_button("💻 GitHub Oficial", profile.github_url, use_container_width=True)
+    st.markdown("**Parcerias e Negócios**")
+    st.link_button("Agendar Consultoria", profile.calendly_url, use_container_width=True)
+    st.link_button("GitHub", profile.github_url, use_container_width=True)
     if profile.linkedin_url:
-        st.link_button("🔗 LinkedIn", profile.linkedin_url, use_container_width=True)
+        st.link_button("LinkedIn", profile.linkedin_url, use_container_width=True)
 
-    st.markdown("---")
-    st.markdown("🧭 **Atuação & Disponibilidade**")
+    st.divider()
+    st.markdown("**Atuação & Disponibilidade**")
     for item in profile.consulting_highlights:
         st.markdown(f"• {item}")
 
@@ -136,20 +110,18 @@ with st.container():
         styles={
             "container": {
                 "padding": "0!important",
-                "background-color": "#1a1a1a",
-                "border-radius": "8px",
+                "background-color": "transparent",
                 "margin-bottom": "20px",
             },
-            "icon": {"color": "#00d4ff", "font-size": "18px"},
+            "icon": {"font-size": "0px"},
             "nav-link": {
                 "font-size": "15px",
-                "color": "#fafafa",
-                "text-transform": "uppercase",
+                "color": "#8b949e",
             },
             "nav-link-selected": {
-                "background-color": "#262626",
-                "border-bottom": "3px solid #00d4ff",
-                "font-weight": "bold",
+                "background-color": "transparent",
+                "border-bottom": "2px solid #60a5fa",
+                "color": "#e6edf3",
             },
         },
     )

@@ -5,8 +5,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
+from core.blog_loader import load_posts
 from core.config import PROJECT_ROOT
 
 APP_PATH = str(PROJECT_ROOT / "streamlitApp.py")
@@ -50,9 +52,14 @@ def test_renders_all_four_sections_and_invalid_page_fallback():
 
 
 def test_blog_deep_link_and_unknown_slug_fallback():
-    at = _run_app({"page": "blog", "post": "ia-sem-cloud"})
+    posts = load_posts()
+    if not posts:
+        pytest.skip("acervo de posts vazio; deep link sem artigo alvo")
+    target = posts[0]
+
+    at = _run_app({"page": "blog", "post": target.slug})
     assert not at.exception
-    assert any("Inteligência Artificial sem depender da Nuvem" in t.value for t in at.title)
+    assert any(target.title in t.value for t in at.title)
     assert any("min de leitura" in c.value for c in at.caption)
 
     cta_btn = next(b for b in at.button if "Contato" in b.label)
