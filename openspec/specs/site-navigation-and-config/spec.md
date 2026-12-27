@@ -18,15 +18,19 @@ The system SHALL load author identity, bio, social links, booking URL, avatar UR
 - **THEN** the page title and a non-empty page icon are applied without relying on placeholder comments
 
 ### Requirement: Explicit Streamlit theme configuration
-The system SHALL define an explicit theme configuration in `.streamlit/config.toml` using a restrained palette — a neutral dark base with a single subdued accent — so text and controls remain legible regardless of client browser preferences, without high-saturation neon accents.
+The system SHALL define an explicit theme configuration in `.streamlit/config.toml` as the initial/fallback palette — aligned with the default light palette (`base = "light"` with warm neutral background and single subdued accent) — so text and controls remain legible before any runtime selection, without high-saturation neon accents.
 
 #### Scenario: Consistent rendering on Streamlit Cloud
 - **WHEN** the application starts in a fresh Streamlit Cloud environment
-- **THEN** Streamlit loads `.streamlit/config.toml` and renders dark background, secondary container, and primary accent colors consistently across all components
+- **THEN** Streamlit loads `.streamlit/config.toml` and renders the light background, secondary container, and primary accent colors consistently across all components
 
 #### Scenario: No high-saturation accent remains
 - **WHEN** the theme configuration and shared CSS tokens are inspected
 - **THEN** no high-saturation accent (such as the previous neon cyan) appears in either source
+
+#### Scenario: Runtime palette overrides the initial configuration
+- **WHEN** a visitor selects the dark theme in the running application
+- **THEN** the CSS tokens override the initial light configuration for that session without changing `.streamlit/config.toml`
 
 ### Requirement: Bidirectional URL query-parameter routing
 The system SHALL synchronize the active navigation section and selected item identifiers (`post`, `project`) with URL query parameters so visitors can open and share direct links to any section or item.
@@ -82,3 +86,63 @@ The top navigation SHALL present the section labels (Início, Blog, Portfólio, 
 #### Scenario: Deep links still route correctly
 - **WHEN** a visitor opens a deep link such as `/?page=blog&post=<slug>` or `/?page=portfolio&project=<slug>`
 - **THEN** the corresponding section opens with its navigation entry active, exactly as before the redesign
+
+### Requirement: Runtime light and dark theme selection
+The system SHALL let visitors switch between light and dark themes at runtime through a textual control, persisting the choice in session state and in the `theme` URL query parameter, defaulting to the centrally configured theme when no choice exists and falling back safely for invalid values.
+
+#### Scenario: Default theme on first visit
+- **WHEN** a visitor opens the application without a `theme` query parameter or prior session choice
+- **THEN** the centrally configured default theme is applied (light by default)
+
+#### Scenario: Selecting and sharing the dark theme
+- **WHEN** a visitor selects "Escuro" and opens the resulting URL in another session
+- **THEN** the dark palette is applied there too, including surface, text, borders, controls, alerts and navigation
+
+#### Scenario: Invalid or unknown theme value
+- **WHEN** a visitor opens the application with `?theme=desconhecido`
+- **THEN** the system falls back to the configured default theme without errors
+
+### Requirement: Site cover banner with fullscreen expansion
+The system SHALL render the site cover banner at the very top above the navigation menu across all sections (`inicio`, `blog`, `portfolio`, `contato`), omitting it only during dedicated reading of a valid article (`?page=blog&post=<slug>`), and SHALL expose Streamlit's native discreet fullscreen image control without adding a separate text button below the banner.
+
+#### Scenario: Cover displayed above navigation on main sections
+- **WHEN** a visitor opens the home, blog index, portfolio or contact section and a cover asset exists
+- **THEN** the cover banner renders above the top navigation menu with its native fullscreen expand control and without errors
+
+#### Scenario: Cover hidden during dedicated article reading
+- **WHEN** a visitor opens a valid article via `?page=blog&post=<slug>`
+- **THEN** the global site cover banner is omitted so the reading column and article cover remain focused
+
+#### Scenario: Expanding the cover into fullscreen
+- **WHEN** a visitor activates the cover's native fullscreen control
+- **THEN** the cover image opens uncropped in Streamlit's fullscreen viewer
+
+### Requirement: Versioned site visual assets with safe fallback
+The system SHALL resolve permanent site visual assets (`capa.png`, `avatar.png`) from the versioned `assets/` directory first, falling back to `site/` when absent in `assets/`, and rendering cleanly without raising errors when no asset file exists.
+
+#### Scenario: Asset resolved from versioned directory
+- **WHEN** an asset exists in both `assets/` and `site/`
+- **THEN** the resolver selects the file inside `assets/`
+
+#### Scenario: Fallback to legacy site directory
+- **WHEN** an asset exists only inside `site/` and not in `assets/`
+- **THEN** the resolver returns the file inside `site/`
+
+#### Scenario: Missing cover asset handled gracefully
+- **WHEN** neither `assets/capa.png` nor `site/capa.png` exists
+- **THEN** the application omits the cover banner and renders all sections without raising an exception
+
+### Requirement: Scroll to top on route transitions
+The system SHALL reset the vertical scroll position of the main reading container to the top whenever a visitor navigates to a different page or detail item (`?page=blog&post=<slug>`, `?page=portfolio&project=<slug>`, or section switches), unless a URL fragment anchor (`#...`) is active, and SHALL preserve the current scroll position during in-page interactions on the same route.
+
+#### Scenario: Navigating from a scrolled list to a post
+- **WHEN** a visitor scrolls down on Home or Blog and activates a post card button to open `?page=blog&post=<slug>`
+- **THEN** the main scroll container resets to the top (`scrollTop = 0`) so the article opens at its beginning
+
+#### Scenario: Direct navigation with fragment anchor preserved
+- **WHEN** a visitor opens a route that includes a URL fragment anchor such as `#secao`
+- **THEN** the system does not override the fragment anchor scroll position
+
+#### Scenario: In-page widget interaction preserves scroll
+- **WHEN** a visitor changes the blog search query, category filter, tag filter, or theme while remaining on the same route
+- **THEN** no route-transition scroll reset is triggered

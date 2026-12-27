@@ -2,21 +2,21 @@ projects:
   - slug: "rag-chatbot-corporativo"
     title: "RAG Chatbot: Inteligência Privada sobre Documentos"
     category: "IA & RAG"
-    summary: "Arquitetura de Retrieval-Augmented Generation local com Llama 3, LangChain, FastAPI e ChromaDB integrada a sistemas legados."
+    summary: "Arquitetura de Retrieval-Augmented Generation local com Llama, LangChain, FastAPI e PostgreSQL integrada a sistemas legados."
     problem: "Equipes técnicas e jurídicas perdiam horas buscando informações em manuais extensos e bases internas sem poder enviar documentos confidenciais para APIs externas."
-    solution: "Pipeline RAG 100% self-hosted em containers Docker com modelos abertos (Llama 3), API REST em FastAPI, indexação vetorial no ChromaDB e conectores para bases legadas Firebird e MSSQL."
+    solution: "Pipeline RAG 100% self-hosted em containers Docker com modelos abertos (Llama 3), API REST em FastAPI, indexação vetorial no PostgreSQL."
     stack:
-      - "Llama 3"
+      - "Llama"
       - "LangChain"
       - "FastAPI"
-      - "ChromaDB"
+      - "PostgreSQL"
       - "Docker"
       - "Firebird/MSSQL"
     impact:
       - "Soberania total: dados nunca saem da infraestrutura do cliente"
       - "Zero custo recorrente por tokens de API em nuvem"
       - "Respostas contextualizadas em segundos via API interna"
-    repo_url: "https://github.com/rafadoo"
+    repo_url: "https://github.com/rafadoo/PAmC_assistenteRag"
     demo_url: ""
     featured: true
     published: true
@@ -52,7 +52,6 @@ projects:
       - "Odoo"
       - "Python"
       - "PostgreSQL"
-      - "Firebird"
       - "Docker Compose"
     impact:
       - "Visão unificada de vendas, estoque e financeiro"
@@ -100,6 +99,31 @@ projects:
       - "Base confiável para BI, automações e pipelines RAG"
       - "Convivência segura entre sistemas legados e arquiteturas modernas"
     repo_url: "https://github.com/rafadoo"
+    demo_url: ""
+    featured: false
+    published: true
+
+  - slug: "qa-governance"
+    title: "QA Governance: Governança de Qualidade para Sprints"
+    category: "ERP & Gestão"
+    summary: "Painel web em Streamlit e Supabase para rastrear critérios de aceite, casos de teste, evidências, defeitos e prontidão de liberação por ciclo de execução, com relatório executivo em PDF."
+    problem: "O acompanhamento de qualidade das sprints era feito em arquivos e planilhas desconectadas, sem vínculo formal entre requisitos e testes, sem histórico confiável de evidências e sem indicador claro de prontidão para liberação."
+    solution: "Aplicação Streamlit modularizada com persistência em PostgreSQL/Supabase, rastreabilidade N:N entre critérios e casos via migração SQL com RLS, validação binária de evidências antes do upload, dashboard executivo com KPIs e geração de relatório PDF UTF-8 com gráficos, defeitos e paginação, guiada por especificações OpenSpec e 78 testes automatizados."
+    stack:
+      - "Python"
+      - "Streamlit"
+      - "Supabase"
+      - "PostgreSQL"
+      - "Pandas"
+      - "Plotly"
+      - "fpdf2"
+      - "OpenSpec"
+    impact:
+      - "Rastreabilidade N:N entre critérios de aceite e casos de teste com cobertura e status consolidados"
+      - "Prontidão de QA explícita (Apto para Liberação vs. Com Bloqueios / Atenção) para decisão de release"
+      - "Relatório executivo PDF completo e resiliente, com evidências validadas e sem truncamentos"
+      - "78 testes automatizados e 8 especificações arquivadas como contrato de regressão a cada sprint"
+    repo_url: "https://github.com/rafadoo/QA_Governance"
     demo_url: ""
     featured: false
     published: true

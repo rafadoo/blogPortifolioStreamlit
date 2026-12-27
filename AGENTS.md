@@ -1,5 +1,7 @@
 # Regras do Projeto blogPortifolioStreamlit
 
+- Interaja sempre em português.
+
 ## Ambiente Python (venv)
 - Sempre execute scripts, testes e instalações de pacotes utilizando o ambiente virtual local localizado em `./venv/bin/python` e `./venv/bin/pip`.
 - Nunca instale dependências no Python global do sistema.

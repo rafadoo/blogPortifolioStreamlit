@@ -2,13 +2,13 @@
 
 from pathlib import Path
 
-from core.config import PROJECT_ROOT, load_profile
+from core.config import ASSETS_DIR, PROJECT_ROOT, load_profile, resolve_site_asset
 
 
 def test_load_profile_reads_official_github_and_emoji_free_icon():
     profile = load_profile()
 
-    assert profile.name == "Rafael do Ó"
+    assert profile.name == "Ararauna <Cooperativa de TI e Código Livre>"
     assert profile.github_url == "https://github.com/rafadoo"
     assert not any(0x1F000 <= ord(char) <= 0x1FAFF for char in profile.page_icon)
     assert profile.avatar_url.endswith("&v=4")
@@ -62,3 +62,33 @@ def test_canonical_public_host_is_consistent_across_configuration_and_docs():
         old_host = "rafaeldo" + "-infra"
         assert old_host not in content, f"Host antigo em {path.name}"
         assert canonical in content or path.name in {"blog.py"}
+
+
+def test_default_theme_is_centralized_and_normalized(tmp_path: Path):
+    assert load_profile().default_theme == "light"
+
+    custom = tmp_path / "profile.yaml"
+    custom.write_text('name: "Autor"\ndefault_theme: "DARK"\n', encoding="utf-8")
+    assert load_profile(profile_path=custom).default_theme == "dark"
+
+    custom.write_text('name: "Autor"\ndefault_theme: "invalido"\n', encoding="utf-8")
+    assert load_profile(profile_path=custom).default_theme == "light"
+
+
+def test_resolve_site_asset_prefers_assets_with_site_fallback(tmp_path: Path):
+    assert ASSETS_DIR == PROJECT_ROOT / "assets"
+    assert resolve_site_asset("capa.png") == ASSETS_DIR / "capa.png"
+    assert resolve_site_asset("avatar.png") == ASSETS_DIR / "avatar.png"
+
+    assets_dir = tmp_path / "assets"
+    site_dir = tmp_path / "site"
+    assets_dir.mkdir()
+    site_dir.mkdir()
+
+    (site_dir / "capa.png").write_bytes(b"site")
+    assert resolve_site_asset("capa.png", project_root=tmp_path) == site_dir / "capa.png"
+
+    (assets_dir / "capa.png").write_bytes(b"assets")
+    assert resolve_site_asset("capa.png", project_root=tmp_path) == assets_dir / "capa.png"
+
+    assert resolve_site_asset("inexistente.png", project_root=tmp_path) is None

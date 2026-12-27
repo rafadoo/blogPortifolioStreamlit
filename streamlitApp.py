@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from typing import Callable
 import streamlit as st
+from streamlit.components.v1 import html as components_html
 from streamlit_option_menu import option_menu
 
-from core.blog_loader import get_post_by_slug, load_posts
-from core.config import SiteProfile, load_profile, read_secrets_safely
+from core.blog_loader import get_post_by_slug
+from core.config import SiteProfile, load_profile, read_secrets_safely, resolve_site_asset
 from views import blog, contato, home, portfolio
-from views.theme import GLOBAL_CSS
+from views.theme import GLOBAL_CSS, THEME_PALETTES, theme_tokens_css
 
 NAV_ITEMS: tuple[tuple[str, str, str, Callable[[SiteProfile | None], None]], ...] = (
     ("inicio", "Início", "", home.render),
@@ -44,16 +46,95 @@ def _sync_query_params_from_menu(menu_key: str) -> None:
         del st.query_params["project"]
 
 
+def _sync_theme_query_param() -> None:
+    selected = str(st.session_state.get("blog_theme", "")).strip().lower()
+    if selected in THEME_PALETTES:
+        st.query_params["theme"] = selected
+
+
+def _route_signature(page: str) -> tuple[str, str, str]:
+    """Retorna assinatura imutável da rota ativa para detectar transições."""
+    post_slug = str(st.query_params.get("post") or "").strip() if page == "blog" else ""
+    project_slug = str(st.query_params.get("project") or "").strip() if page == "portfolio" else ""
+    return (page, post_slug, project_slug)
+
+
+def _render_scroll_to_top_script(route: tuple[str, str, str], nonce: int) -> None:
+    """Reposiciona o contêiner principal no topo após transição de rota sem hash."""
+    route_token = json.dumps({"route": list(route), "nonce": nonce})
+    with st.container(key="scroll_to_top_anchor"):
+        components_html(
+            f"""
+        <!-- scroll-reset:{route_token} -->
+        <script>
+        (function() {{
+            var parentWin = window.parent;
+            if (!parentWin || (parentWin.location && parentWin.location.hash)) {{
+                return;
+            }}
+            var scrollTopAll = function() {{
+                if (parentWin.location && parentWin.location.hash) {{
+                    return;
+                }}
+                var doc = parentWin.document;
+                var main = doc ? doc.querySelector('[data-testid="stMain"]') : null;
+                if (main) {{
+                    if (typeof main.scrollTo === 'function') {{
+                        main.scrollTo({{ top: 0, left: 0, behavior: 'instant' }});
+                    }}
+                    main.scrollTop = 0;
+                }}
+                if (doc && doc.documentElement) {{
+                    doc.documentElement.scrollTop = 0;
+                }}
+                if (typeof parentWin.scrollTo === 'function') {{
+                    parentWin.scrollTo(0, 0);
+                }}
+            }};
+            scrollTopAll();
+            if (typeof parentWin.requestAnimationFrame === 'function') {{
+                parentWin.requestAnimationFrame(scrollTopAll);
+            }}
+            parentWin.setTimeout(scrollTopAll, 80);
+        }})();
+        </script>
+        """,
+            height=0,
+        )
+
+
+def _resolve_active_theme(prof: SiteProfile) -> str:
+    candidates = (
+        st.query_params.get("theme"),
+        st.session_state.get("blog_theme"),
+        prof.default_theme,
+    )
+    for candidate in candidates:
+        if isinstance(candidate, (list, tuple)):
+            candidate = candidate[0] if candidate else ""
+        normalized = str(candidate or "").strip().lower()
+        if normalized in THEME_PALETTES:
+            return normalized
+    return "light"
+
+
 profile = load_profile(secrets=read_secrets_safely(st.secrets))
+active_theme = _resolve_active_theme(profile)
+st.session_state["blog_theme"] = active_theme
+if str(st.query_params.get("theme") or "").strip().lower() != active_theme:
+    st.query_params["theme"] = active_theme
+palette = THEME_PALETTES[active_theme]
 
 # 1. Configuração da página (título do artigo quando há deep link válido)
 page_title = profile.page_title
+is_article_reading = False
 if resolve_page_key(st.query_params.get("page")) == "blog":
     article_slug = str(st.query_params.get("post") or "").strip()
     if article_slug:
-        article = get_post_by_slug(load_posts(), article_slug)
+        article = get_post_by_slug(blog.load_posts(), article_slug)
         if article is not None:
             page_title = f"{article.title} | {profile.name}"
+            is_article_reading = True
 
 st.set_page_config(
     page_title=page_title,
@@ -62,13 +143,24 @@ st.set_page_config(
 )
 
 # --- CSS COMPARTILHADO (views/theme.py) ---
+st.markdown(theme_tokens_css(active_theme), unsafe_allow_html=True)
 st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
 # --- SIDEBAR ---
 with st.sidebar:
-    st.image(profile.avatar_url, width=100)
+    avatar_path = resolve_site_asset("avatar.png")
+    if avatar_path is not None:
+        st.image(str(avatar_path), width=100)
     st.markdown(f"### {profile.name}")
     st.caption(profile.role)
+    st.radio(
+        "Tema",
+        options=["dark", "light"],
+        format_func=lambda value: "Escuro" if value == "dark" else "Claro",
+        horizontal=True,
+        key="blog_theme",
+        on_change=_sync_theme_query_param,
+    )
     st.divider()
 
     st.markdown("**Parcerias e Negócios**")
@@ -96,6 +188,12 @@ target_label = _KEY_TO_LABEL[active_page]
 current_menu_value = st.session_state.get("main_nav")
 manual_select = target_index if current_menu_value != target_label else None
 
+# --- CAPA DO SITE ---
+cover_path = None if is_article_reading else resolve_site_asset("capa.png")
+if cover_path is not None:
+    with st.container(key="site_cover_banner"):
+        st.image(str(cover_path), width="stretch", alt=profile.name)
+
 # --- MENU SUPERIOR ---
 with st.container():
     selected = option_menu(
@@ -116,12 +214,12 @@ with st.container():
             "icon": {"font-size": "0px"},
             "nav-link": {
                 "font-size": "15px",
-                "color": "#8b949e",
+                "color": palette["muted"],
             },
             "nav-link-selected": {
                 "background-color": "transparent",
-                "border-bottom": "2px solid #60a5fa",
-                "color": "#e6edf3",
+                "border-bottom": f"2px solid {palette['accent']}",
+                "color": palette["text"],
             },
         },
     )
@@ -144,3 +242,10 @@ with col_f1:
     st.caption(profile.footer_left)
 with col_f2:
     st.caption(profile.footer_right)
+
+current_route = _route_signature(active_page)
+if st.session_state.get("_last_rendered_route") != current_route:
+    st.session_state["_last_rendered_route"] = current_route
+    scroll_nonce = int(st.session_state.get("_scroll_top_nonce", 0)) + 1
+    st.session_state["_scroll_top_nonce"] = scroll_nonce
+    _render_scroll_to_top_script(current_route, scroll_nonce)

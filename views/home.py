@@ -31,9 +31,9 @@ def render(profile: SiteProfile | None = None) -> None:
 
             Sou um profissional da tecnologia entusiasta da comunidade de código livre. 
 
-            Ajudo empresas e pessoas a escalarem suas operações com tecnologias **Open Source**, eliminando custos e garantindo total soberania sobre seus dados.
+            Ajudo empresas e pessoas a escalarem suas operações com tecnologias **Open Source**, eliminando custos e garantindo soberania sobre seus dados.
 
-            Com mais de 10 anos de atuação em TI e sólida experiência em **Linux** e ecossistemas **Python**, projeto infraestruturas robustas que integram desde a inovação da IA generativa à estabilidade de ERPs modernos.
+            Com mais de 10 anos de atuação em TI e sólida experiência em **Linux** e ecossistemas **Python**, projeto infraestruturas que integram desde a inovação da IA generativa à estabilidade de ERPs modernos e analise de dados.
             """
         )
 

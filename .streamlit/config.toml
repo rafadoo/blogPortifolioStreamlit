@@ -1,10 +1,12 @@
+# Paleta inicial/de fallback: o Streamlit nao permite trocar `base` em runtime.
+# A selecao claro/escuro do visitante e aplicada via tokens CSS em views/theme.py.
 [theme]
-base = "dark"
-primaryColor = "#60a5fa"
-backgroundColor = "#0e1117"
-secondaryBackgroundColor = "#161b22"
-textColor = "#e6edf3"
-font = "sans serif"
+base = "light"
+primaryColor = "#8c4a27"
+backgroundColor = "#f4efe6"
+secondaryBackgroundColor = "#ebe3d5"
+textColor = "#2c241b"
+font = "IBM Plex Sans"
 
 [client]
 showErrorDetails = false

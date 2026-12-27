@@ -8,6 +8,7 @@ from typing import Any, Mapping
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ASSETS_DIR = PROJECT_ROOT / "assets"
 DATA_DIR = PROJECT_ROOT / "data"
 POSTS_DIR = PROJECT_ROOT / "posts"
 DEFAULT_PROFILE_PATH = DATA_DIR / "profile.yaml"
@@ -30,6 +31,7 @@ class SiteProfile:
     github_url: str
     linkedin_url: str
     calendly_url: str
+    default_theme: str = "light"
     static_site_url: str = ""
     office_hours: tuple[str, ...] = field(default_factory=tuple)
     consulting_highlights: tuple[str, ...] = field(default_factory=tuple)
@@ -38,14 +40,15 @@ class SiteProfile:
 
 
 _DEFAULT_DATA: dict[str, Any] = {
-    "name": "Rafael do Ó",
-    "role": "Especialista em Open Source",
+    "name": "Ararauna <Cooperativa de TI e Código Livre>",
+    "role": "Especialistas em Tecnologia",
     "headline": "Especialista em Infraestrutura de TI",
     "subheadline": "Transformando tecnologia livre em eficiência operacional para o seu negócio.",
     "location": "São Paulo, Brasil",
     "page_title": "Rafael do Ó | Infraestrutura, Open Source & IA",
     "page_icon": "",
-    "avatar_url": "https://avatars.githubusercontent.com/u/83986662?s=400&u=809fac95aa11dce87070ac2d071c955d63d5fb86&v=4",
+    "default_theme": "light",
+    "avatar_url": "https://ibb.co/0pcbgdwC",
     "site_url": "https://rafaeldoo.streamlit.app",
     "static_site_url": DEFAULT_STATIC_SITE_URL,
     "github_url": "https://github.com/rafadoo",
@@ -63,6 +66,17 @@ _DEFAULT_DATA: dict[str, Any] = {
     "footer_left": "© 2026 Rafael do Ó - Consultoria em TI",
     "footer_right": "Powered by Python & Open Source",
 }
+
+
+def resolve_site_asset(filename: str, *, project_root: Path | None = None) -> Path | None:
+    """Resolve um ativo visual permanente em assets/ com fallback para site/."""
+    assets_dir = (project_root / "assets") if project_root is not None else ASSETS_DIR
+    site_dir = (project_root / "site") if project_root is not None else (PROJECT_ROOT / "site")
+    for directory in (assets_dir, site_dir):
+        candidate = directory / filename
+        if candidate.is_file():
+            return candidate
+    return None
 
 
 def read_secrets_safely(secrets_obj: Any) -> dict[str, Any]:
@@ -100,6 +114,9 @@ def load_profile(
             merged["static_site_url"] = str(safe_secrets["STATIC_SITE_URL"]).strip()
 
     page_icon = str(merged.get("page_icon") or "").strip() or ""
+    default_theme = str(merged.get("default_theme") or "").strip().lower()
+    if default_theme not in {"dark", "light"}:
+        default_theme = "light"
 
     return SiteProfile(
         name=str(merged["name"]),
@@ -109,6 +126,7 @@ def load_profile(
         location=str(merged["location"]),
         page_title=str(merged["page_title"]),
         page_icon=page_icon,
+        default_theme=default_theme,
         avatar_url=str(merged["avatar_url"]),
         site_url=str(merged["site_url"]).rstrip("/"),
         github_url=str(merged["github_url"]),

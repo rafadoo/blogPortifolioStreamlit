@@ -171,7 +171,7 @@ def render(profile: SiteProfile | None = None) -> None:
     st.markdown(
         """
         Explorando o ecossistema **Open Source**, **IA** e **Infraestrutura**.
-        Aqui compartilho visões técnicas e estratégicas para negócios.
+        Aqui compartilho visões técnicas, estratégicas para negócios e devaneios.
         """
     )
     st.divider()
