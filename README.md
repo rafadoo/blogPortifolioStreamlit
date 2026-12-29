@@ -30,7 +30,8 @@ Bem-vindo ao meu ecossistema digital. Este projeto é mais do que um portfólio;
 │   ├── profile.yaml              # Identidade, canais oficiais e destaques de atuação
 │   └── projects.yaml             # Estudos de caso estruturados do portfólio
 ├── docs/
-│   └── tutorial-postagem.md      # Tutorial completo de criação e publicação de posts
+│   ├── tutorial-postagem.md      # Tutorial completo de criação e publicação de posts
+│   └── tutorial-automacao-github-pages.md # Ativação e uso da automação do GitHub Pages
 ├── posts/                        # Artigos técnicos em Markdown (.md)
 ├── scripts/                      # new_post.py, validate_posts.py, publish.py, gerador da vitrine
 ├── views/
@@ -107,6 +108,8 @@ O Streamlit Cloud serve uma SPA, que não fornece metadados por artigo para rede
 ```
 
 A saída fica em `site/` (gerada, não versionada) e é publicada no GitHub Pages pelo workflow `.github/workflows/publish-static-site.yml` a cada push na branch principal. A base padrão é `https://rafadoo.github.io/blogPortifolioStreamlit/` e pode ser alterada via `--static-site-url` ou pelo segredo `STATIC_SITE_URL` no Streamlit Cloud; os links internos gerados são relativos, então funcionam sob o subpath do repositório. O app continua no Streamlit Cloud e os botões de compartilhamento usam a URL da vitrine quando ela está configurada, com fallback para `/?page=blog&post=<slug>`.
+
+Veja o **[tutorial de automação do GitHub Pages](docs/tutorial-automacao-github-pages.md)** para ativar o Pages (*Source: GitHub Actions*), configurar o ruleset da `main`, disparar o workflow manualmente e solucionar falhas de publicação.
 
 ## Como Adicionar Cases no Portfólio
 

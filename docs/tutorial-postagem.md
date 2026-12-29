@@ -8,7 +8,7 @@ Este guia mostra como criar, revisar e publicar artigos no blog do projeto sem p
 escrever  →  validar  →  publicar  →  commitar/push
    │            │           │              │
    │            │           │              ├─ Streamlit Cloud reconstrói o app
-   │            │           │              └─ GitHub Pages atualiza a vitrine estática
+   │            │           │              └─ GitHub Actions gera e publica a vitrine no GitHub Pages
    │            │           └─ published: true + date de hoje
    │            └─ checa frontmatter, slugs e datas
    └─ scripts/new_post.py cria o rascunho
@@ -191,7 +191,7 @@ git push
 Depois do push:
 
 1. **Streamlit Cloud** reconstrói o app automaticamente (o novo artigo passa a aparecer).
-2. **GitHub Pages** recebe a vitrine estática gerada pelo workflow `.github/workflows/publish-static-site.yml` — desde que o Pages esteja habilitado no repositório com *Source: GitHub Actions*.
+2. **GitHub Pages** recebe a vitrine estática gerada pelo workflow `.github/workflows/publish-static-site.yml` — desde que o Pages esteja habilitado no repositório com *Source: GitHub Actions*. Para o passo a passo de ativação, regras do repositório, disparo manual e solução de problemas, veja o **[tutorial de automação do GitHub Pages](tutorial-automacao-github-pages.md)**.
 3. Os botões de compartilhamento do app passam a usar a URL da vitrine. Se ela não estiver configurada, cai para `https://rafaeldoo.streamlit.app/?page=blog&post=<slug>`.
 
 Para gerar a vitrine localmente sem fazer push:
